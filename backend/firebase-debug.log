@@ -1,0 +1,23 @@
+[debug] [2026-04-18T19:54:37.891Z] ----------------------------------------------------------------------
+[debug] [2026-04-18T19:54:37.895Z] Command:       /usr/local/nvm/versions/node/v24.14.1/bin/node /usr/local/node_packages/node_modules/.bin/firebase projects:list
+[debug] [2026-04-18T19:54:37.895Z] CLI Version:   15.10.1
+[debug] [2026-04-18T19:54:37.895Z] Platform:      linux
+[debug] [2026-04-18T19:54:37.896Z] Node Version:  v24.14.1
+[debug] [2026-04-18T19:54:37.896Z] Time:          Sat Apr 18 2026 19:54:37 GMT+0000 (Coordinated Universal Time)
+[debug] [2026-04-18T19:54:37.896Z] ----------------------------------------------------------------------
+[debug] 
+[debug] [2026-04-18T19:54:37.906Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform"]
+[debug] [2026-04-18T19:54:37.907Z] > authorizing via signed-in user (dan@danieldiosi.com)
+[debug] [2026-04-18T19:54:37.915Z] Checked if tokens are valid: true, expires at: 1776545647020
+[debug] [2026-04-18T19:54:37.916Z] Checked if tokens are valid: true, expires at: 1776545647020
+[debug] [2026-04-18T19:54:37.917Z] >>> [apiv2][query] GET https://firebase.googleapis.com/v1beta1/projects pageSize=1000
+[debug] [2026-04-18T19:54:37.918Z] >>> [apiv2][(partial)header] GET https://firebase.googleapis.com/v1beta1/projects  x-goog-user-project=cleanattribution
+[debug] [2026-04-18T19:54:38.035Z] <<< [apiv2][status] GET https://firebase.googleapis.com/v1beta1/projects 403
+[debug] [2026-04-18T19:54:38.035Z] <<< [apiv2][body] GET https://firebase.googleapis.com/v1beta1/projects [omitted]
+[debug] [2026-04-18T19:54:38.036Z] Request to https://firebase.googleapis.com/v1beta1/projects?pageSize=1000 had HTTP Error: 403, Firebase Management API has not been used in project cleanattribution before or it is disabled. Enable it by visiting https://console.developers.google.com/apis/api/firebase.googleapis.com/overview?project=cleanattribution then retry. If you enabled this API recently, wait a few minutes for the action to propagate to our systems and retry.
+[debug] [2026-04-18T19:54:38.153Z] FirebaseError: Request to https://firebase.googleapis.com/v1beta1/projects?pageSize=1000 had HTTP Error: 403, Firebase Management API has not been used in project cleanattribution before or it is disabled. Enable it by visiting https://console.developers.google.com/apis/api/firebase.googleapis.com/overview?project=cleanattribution then retry. If you enabled this API recently, wait a few minutes for the action to propagate to our systems and retry.
+    at responseToError (/usr/local/node_packages/node_modules/firebase-tools/lib/responseToError.js:53:12)
+    at RetryOperation._fn (/usr/local/node_packages/node_modules/firebase-tools/lib/apiv2.js:333:77)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[error] 
+[error] Error: Failed to list Firebase projects. See firebase-debug.log for more info.
