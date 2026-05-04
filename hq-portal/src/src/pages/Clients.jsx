@@ -431,6 +431,25 @@ function ClientDetail({ client, onBack, onUpdate }) {
 
       <GTMTag client={{...client, apiKey: newKey || client.apiKey}} />
 
+      <Card style={{ marginBottom:16 }}>
+        <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:12 }}>
+          <div>
+            <div style={{ fontSize:14, fontWeight:600, color:'var(--text)', marginBottom:3 }}>Head Script</div>
+            <div style={{ fontSize:11, color:'var(--text3)' }}>Add to &lt;head&gt; before GTM — intercepts dataLayer purchase events</div>
+          </div>
+        </div>
+        {client.apiKey ? (
+          <>
+            <div style={{ background:'var(--bg)', border:'1px solid var(--border)', borderRadius:8, padding:12, marginBottom:8 }}>
+              <pre style={{ fontSize:11, fontFamily:'var(--mono)', color:'var(--text2)', margin:0, whiteSpace:'pre-wrap', wordBreak:'break-all' }}>{`<script src="https://cleanattr-api-1090437171824.europe-west1.run.app/v1/script/${client.apiKey}"></script>`}</pre>
+            </div>
+            <div style={{ fontSize:11, color:'var(--text3)' }}>Place this tag in &lt;head&gt; before the GTM snippet. Updates automatically when tag configuration changes.</div>
+          </>
+        ) : (
+          <div style={{ fontSize:13, color:'var(--text3)', padding:'8px 0' }}>Generate tag & API key first to get the head script URL.</div>
+        )}
+      </Card>
+
       <DataLayerProfile client={client} />
 
       <TagConfig client={client} onUpdate={onUpdate} />

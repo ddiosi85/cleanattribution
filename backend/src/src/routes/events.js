@@ -11,14 +11,16 @@ const eventSchema = Joi.object({
   entryUrl: Joi.string().uri().max(2000).required(),
   referrer: Joi.string().max(2000).optional().allow('', null),
   referrerDomain: Joi.string().max(200).optional().allow('', null),
-  funnelStage: Joi.string().valid('entry','browse','payment','confirmation').required(),
   injectedParams: Joi.array().items(Joi.object({ name: Joi.string().max(200).required(), value: Joi.string().max(500).required(), type: Joi.string().valid('new_param','modified_param').required(), entryValue: Joi.string().max(500).optional().allow('', null), detail: Joi.string().max(500).optional().allow('', null) })).min(1).required(),
   sessionAgeMs: Joi.number().min(0).optional().allow(null),
   pageNumber: Joi.number().integer().min(1).optional().allow(null),
   bookingId: Joi.string().max(100).optional().allow('', null),
   transactionValue: Joi.number().min(0).max(9999999).optional().allow(null),
   currency: Joi.string().length(3).uppercase().optional().allow('', null),
-  dataLayerSnapshot: Joi.array().optional().allow(null)
+  dataLayerSnapshot: Joi.array().optional().allow(null),
+  sessionToken: Joi.string().max(500).optional().allow('', null),
+  affiliateAtEntry: Joi.boolean().optional().allow(null),
+  funnelStage: Joi.string().valid('entry','browse','payment','confirmation','purchase').required()
 });
 
 router.post('/', async (req, res) => {
@@ -26,7 +28,7 @@ router.post('/', async (req, res) => {
   const { error, value } = eventSchema.validate(req.body, { abortEarly: false });
   if (error) { console.warn('Event validation failed:', error.details.map(d => d.message)); return sendOk(); }
 
-  let { clientKey, sessionId, pageUrl, entryUrl, referrer, referrerDomain, funnelStage, injectedParams, sessionAgeMs, pageNumber, bookingId, transactionValue, currency, dataLayerSnapshot } = value;
+  let { clientKey, sessionId, pageUrl, entryUrl, referrer, referrerDomain, funnelStage, injectedParams, sessionAgeMs, pageNumber, bookingId, transactionValue, currency, dataLayerSnapshot, sessionToken, affiliateAtEntry } = value;
 
   try {
     const db = getDb();
@@ -49,6 +51,27 @@ router.post('/', async (req, res) => {
           return sendOk();
         }
       } catch(e) { console.warn('Domain validation error:', e.message); }
+    }
+
+    // Server-side session verification
+    let tokenVerified = false;
+    let fraudType = null;
+    if (funnelStage === 'purchase') {
+      try {
+        const sessionInitSnap = await db.collection('session_init').doc(sessionId).get();
+        if (sessionInitSnap.exists) {
+          const sessionInit = sessionInitSnap.data();
+          tokenVerified = true;
+          // Check if affiliate was present at session entry
+          const hadAffiliateAtEntry = !!sessionInit.affiliateParam;
+          if (!hadAffiliateAtEntry) {
+            fraudType = 'post_attribution';
+          }
+        } else {
+          // No server-side session record — suspicious
+          fraudType = 'unverified_session';
+        }
+      } catch(e) { console.error('Session verification error:', e); }
     }
 
     const now = new Date();
@@ -124,7 +147,7 @@ router.post('/', async (req, res) => {
         return sendOk({ received: true, protected: false });
       }
 
-      await sessionRef.set({ clientId: clientDoc.id, sessionId, monthKey, firstDetectedAt: now.toISOString(), lastSeenAt: now.toISOString(), entryUrl: sanitizeUrl(entryUrl), referrer: referrer||null, referrerDomain: referrerDomain||null, funnelStages: [funnelStage], pageCount: pageNumber||1, allInjectedParams: injectedParams, bookingId: bookingId||null, transactionValue: transactionValue||null, currency: currency||null, billed: false, billingMonth: monthKey, isPaidClient: isPaid });
+      await sessionRef.set({ clientId: clientDoc.id, sessionId, monthKey, firstDetectedAt: now.toISOString(), lastSeenAt: now.toISOString(), entryUrl: sanitizeUrl(entryUrl), referrer: referrer||null, referrerDomain: referrerDomain||null, funnelStages: [funnelStage], pageCount: pageNumber||1, allInjectedParams: injectedParams, bookingId: bookingId||null, transactionValue: transactionValue||null, currency: currency||null, billed: false, billingMonth: monthKey, isPaidClient: isPaid, affiliateAtEntry: affiliateAtEntry||false, tokenVerified, fraudType });
       await usageRef.set({ billableSessionCount: currentCount+1, lastUpdated: now.toISOString() }, { merge: true });
       await clientDoc.ref.update({ totalSessionsAllTime: (client.totalSessionsAllTime||0)+1, lastEventAt: now.toISOString() });
     } else {
@@ -139,7 +162,7 @@ router.post('/', async (req, res) => {
       await sessionRef.update(sessionUpdate);
     }
 
-    await db.collection('events').add({ clientId: clientDoc.id, sessionId, monthKey, timestamp: now.toISOString(), pageUrl: sanitizeUrl(pageUrl), funnelStage, injectedParams, bookingId: bookingId||null, transactionValue: transactionValue||null, currency: currency||null, pageNumber: pageNumber||null, sessionAgeMs: sessionAgeMs||null, isFirstInSession: !sessionExists, propertyCountry: client.country||null });
+    await db.collection('events').add({ clientId: clientDoc.id, sessionId, monthKey, timestamp: now.toISOString(), pageUrl: sanitizeUrl(pageUrl), funnelStage, injectedParams, bookingId: bookingId||null, transactionValue: transactionValue||null, currency: currency||null, pageNumber: pageNumber||null, sessionAgeMs: sessionAgeMs||null, isFirstInSession: !sessionExists, propertyCountry: client.country||null, fraudType, tokenVerified, affiliateAtEntry: affiliateAtEntry||false });
     return sendOk({ received: true, protected: isPaid });
   } catch (err) { console.error('Event processing error:', err); return sendOk(); }
 });

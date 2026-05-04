@@ -16,6 +16,8 @@ const adminAuthRoutes = require('./routes/admin-auth');
 const admin2faRoutes = require('./routes/admin-2fa');
 const client2faRoutes = require('./routes/client-2fa');
 const { authenticateClient } = require('./middleware/auth');
+const scriptRoutes = require('./routes/script');
+const sessionRoutes = require('./routes/session');
 
 const app = express();
 const PORT = process.env.PORT || 8080;
@@ -28,6 +30,9 @@ app.use(express.json({ limit: '10kb' }));
 const allowedOrigins = process.env.ALLOWED_ORIGINS
   ? process.env.ALLOWED_ORIGINS.split(',')
   : ['https://hq.cleanattribution.com','https://app.cleanattribution.com'];
+
+// Script endpoint - public, open CORS
+app.use('/v1/script', cors({ origin: '*' }), scriptRoutes);
 
 app.use(cors({
   origin: (origin, callback) => {
@@ -44,6 +49,7 @@ const apiLimiter = rateLimit({ windowMs: 15*60*1000, max: 100, standardHeaders: 
 const applyLimiter = rateLimit({ windowMs: 60*60*1000, max: 10, standardHeaders: true, legacyHeaders: false });
 const authLimiter = rateLimit({ windowMs: 15*60*1000, max: 20, standardHeaders: true, legacyHeaders: false });
 
+app.post('/v1/session/init', webhookLimiter, sessionRoutes);
 app.post('/v1/event', webhookLimiter, eventRoutes);
 app.post('/v1/apply', applyLimiter, applyRoutes);
 // 2FA validate must be registered BEFORE auth routes

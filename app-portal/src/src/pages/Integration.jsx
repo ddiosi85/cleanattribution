@@ -84,7 +84,26 @@ export default function Integration() {
           </>
         )}
       </Card>
-            <Card title="Setup instructions">
+            <Card style={{ marginBottom:20 }}>
+        <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:12 }}>
+          <div>
+            <div style={{ fontSize:14, fontWeight:600, color:"var(--text)", marginBottom:3 }}>Head Script</div>
+            <div style={{ fontSize:11, color:"var(--text3)" }}>Add to &lt;head&gt; before GTM — intercepts dataLayer purchase events for fraud detection</div>
+          </div>
+        </div>
+        {clientKey ? (
+          <>
+            <div style={{ background:"var(--bg)", border:"1px solid var(--border)", borderRadius:8, padding:12, marginBottom:8 }}>
+              <pre style={{ fontSize:11, fontFamily:"var(--mono)", color:"var(--text2)", margin:0, whiteSpace:"pre-wrap", wordBreak:"break-all" }}>{`<script src="https://cleanattr-api-1090437171824.europe-west1.run.app/v1/script/${clientKey}"></script>`}</pre>
+            </div>
+            <div style={{ fontSize:11, color:"var(--text3)" }}>Place in &lt;head&gt; before the GTM snippet. Updates automatically when configuration changes.</div>
+          </>
+        ) : (
+          <div style={{ fontSize:13, color:"var(--text3)", padding:"8px 0" }}>Tag & API key not generated yet. Contact your account manager.</div>
+        )}
+      </Card>
+
+      <Card title="Setup instructions">
         <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:20 }}>
           {[
             { step:"1", title:"Create a new tag", body:"In Google Tag Manager, go to Tags → New → Custom HTML." },

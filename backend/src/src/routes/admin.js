@@ -48,7 +48,7 @@ router.post('/clients/:clientId/rotate-key', async (req, res) => {
     const db = getDb();
     const rawKey = `ca_${uuidv4().replace(/-/g,'')}`;
     const keyHash = hashKey(rawKey);
-    await db.collection('clients').doc(req.params.clientId).update({ keyHash, apiKey: rawKey, keyRotatedAt: new Date().toISOString() });
+    await db.collection('clients').doc(req.params.clientId).update({ keyHash, apiKey: rawKey, headScriptSecret: require("crypto").randomBytes(32).toString("hex"), keyRotatedAt: new Date().toISOString() });
     res.json({ apiKey: rawKey, message: 'Key rotated.' });
   } catch (err) { res.status(500).json({ error: 'Failed to rotate key' }); }
 });
